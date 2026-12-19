@@ -11,6 +11,7 @@ public class NoRecordsPlaceholder extends WebMarkupContainer {
 	public NoRecordsPlaceholder(String id, IPageableItems pageable) {
 		super(id);
 		this.pageable = pageable;
+		//comentario
 	}
 
 	@Override
