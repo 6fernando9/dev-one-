@@ -937,7 +937,7 @@ public abstract class LayoutPage extends BasePage {
 		assistant = new ChatPanel("chat");
 		add(assistant);
 
-		topbar.add(new AjaxLink<Void>("showChat") {
+		add(new AjaxLink<Void>("showChat") {
 
 			@Override
 			public void onClick(AjaxRequestTarget target) {

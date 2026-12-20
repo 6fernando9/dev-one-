@@ -162,11 +162,11 @@ public class ProjectTraceabilityPage extends ProjectPage {
 
         // Enlaces de descarga / exportación
         WebMarkupContainer csvBtn = new WebMarkupContainer("csvBtn");
-        csvBtn.add(AttributeModifier.replace("href", "/api/traceability/export/" + getProject().getId() + "?format=csv"));
+        csvBtn.add(AttributeModifier.replace("href", "/~api/traceability/export/" + getProject().getId() + "?format=csv"));
         add(csvBtn);
 
         WebMarkupContainer mdBtn = new WebMarkupContainer("mdBtn");
-        mdBtn.add(AttributeModifier.replace("href", "/api/traceability/export/" + getProject().getId() + "?format=md"));
+        mdBtn.add(AttributeModifier.replace("href", "/~api/traceability/export/" + getProject().getId() + "?format=md"));
         add(mdBtn);
 
         // Tabla de filas de requisitos (Pestaña 1)

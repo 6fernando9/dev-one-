@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+import org.eclipse.jgit.diff.DiffEntry;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
@@ -70,7 +72,8 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
         String branch = revision != null ? revision : (project.getDefaultBranch() != null ? project.getDefaultBranch() : "master");
 
         List<ConfigItem> allItems = new ArrayList<>();
-        Map<String, String> commitMessages = new HashMap<>();
+        Map<String, String> commitMessages = new LinkedHashMap<>();
+        Map<String, List<String>> commitChangedFiles = new LinkedHashMap<>();
         Map<String, String> requirementContents = new HashMap<>();
 
         // 1. Escanear árbol Git del repositorio en la revisión especificada
@@ -110,6 +113,18 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
                             if (++count > 50) break;
                             String fullMsg = rev.getFullMessage();
                             commitMessages.put(rev.name(), fullMsg);
+                            List<String> files = new ArrayList<>();
+                            if (rev.getParentCount() > 0) {
+                                try {
+                                    for (DiffEntry diff : GitUtils.diff(repo, rev.getParent(0).getId(), rev.getId())) {
+                                        if (diff.getNewPath() != null && !diff.getNewPath().equals("/dev/null"))
+                                            files.add(diff.getNewPath());
+                                        else if (diff.getOldPath() != null)
+                                            files.add(diff.getOldPath());
+                                    }
+                                } catch (Exception ignored) {}
+                            }
+                            commitChangedFiles.put(rev.name(), files);
                         }
                     }
                 }
@@ -131,7 +146,7 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
             }
         }
 
-        return buildMatrixFromItems(project.getId(), branch, allItems, commitMessages, requirementContents);
+        return buildMatrixFromItems(project.getId(), branch, allItems, commitMessages, requirementContents, commitChangedFiles);
     }
 
     /**
@@ -145,6 +160,10 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
      * Construye la matriz y los enlaces considerando contenidos explícitos de requisitos.
      */
     public TraceabilityMatrix buildMatrixFromItems(Long projectId, String revision, List<ConfigItem> allItems, Map<String, String> commitMessages, Map<String, String> requirementContents) {
+        return buildMatrixFromItems(projectId, revision, allItems, commitMessages, requirementContents, Collections.emptyMap());
+    }
+
+    public TraceabilityMatrix buildMatrixFromItems(Long projectId, String revision, List<ConfigItem> allItems, Map<String, String> commitMessages, Map<String, String> requirementContents, Map<String, List<String>> commitChangedFiles) {
         List<ConfigItem> requirements = new ArrayList<>();
         List<ConfigItem> tasks = new ArrayList<>();
         List<ConfigItem> sourceFiles = new ArrayList<>();
@@ -242,6 +261,7 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
 
             List<ConfigItem> linkedTasks = new ArrayList<>();
             List<ConfigItem> linkedSources = new ArrayList<>();
+            List<ConfigItem> linkedTests = new ArrayList<>();
             List<ConfigItem> linkedAdrs = new ArrayList<>();
             List<ConfigItem> linkedModels = new ArrayList<>();
             List<ConfigItem> linkedArch = new ArrayList<>();
@@ -352,6 +372,41 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
                 }
             }
 
+            // 6. Vincular Tests (por palabras clave del requisito o por nombre de la clase fuente)
+            for (ConfigItem test : testSpecs) {
+                String testText = (test.getIdentifier() + " " + test.getTitle() + " " + test.getPath()).toLowerCase(Locale.ROOT);
+                boolean matches = matchesAnyKeyword(testText, keywords);
+
+                if (!matches && !reqDocLower.isEmpty()) {
+                    String testIdLower = test.getIdentifier().toLowerCase(Locale.ROOT);
+                    String testPathLower = test.getPath().toLowerCase(Locale.ROOT);
+                    if (reqDocLower.contains(testPathLower) || reqDocLower.contains(testIdLower)) {
+                        matches = true;
+                    }
+                }
+
+                if (!matches) {
+                    for (ConfigItem src : linkedSources) {
+                        String srcName = src.getPath();
+                        int srcSlash = srcName.lastIndexOf('/');
+                        if (srcSlash >= 0)
+                            srcName = srcName.substring(srcSlash + 1);
+                        int srcDot = srcName.lastIndexOf('.');
+                        if (srcDot > 0)
+                            srcName = srcName.substring(0, srcDot);
+                        if (srcName.length() >= 4 && testText.contains(srcName.toLowerCase(Locale.ROOT))) {
+                            matches = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (matches) {
+                    linkedTests.add(test);
+                    links.add(new TraceabilityLink(test, req, TraceabilityLinkType.RELATED_TO, "Prueba que valida " + reqId));
+                }
+            }
+
             // Determinar estado de sincronización de la fila
             TraceabilitySyncStatus status;
             String note;
@@ -367,6 +422,11 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
                 note = "Totalmente sincronizado con especificación, código fuente y arquitectura.";
             }
 
+            String lastCommitInfo = findLastRelatedCommit(req, reqIdLower, keywords, linkedSources, commitMessages, commitChangedFiles);
+            if (lastCommitInfo != null) {
+                note = note + " Último commit relacionado: " + lastCommitInfo;
+            }
+
             TraceabilityRow row = new TraceabilityRow(
                 req,
                 linkedTasks,
@@ -375,6 +435,7 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
                 linkedModels,
                 linkedArch,
                 linkedInfra,
+                linkedTests,
                 status,
                 note
             );
@@ -400,6 +461,43 @@ public class DefaultTraceabilityMatrixService implements TraceabilityMatrixServi
         }
 
         return new TraceabilityMatrix(projectId, revision, rows, links, allItems);
+    }
+
+    @Nullable
+    private String findLastRelatedCommit(ConfigItem req, String reqIdLower, Set<String> keywords,
+                                         List<ConfigItem> linkedSources,
+                                         @Nullable Map<String, String> commitMessages,
+                                         @Nullable Map<String, List<String>> commitChangedFiles) {
+        if (commitMessages == null || commitMessages.isEmpty())
+            return null;
+        Set<String> linkedPaths = new HashSet<>();
+        linkedPaths.add(req.getPath());
+        for (ConfigItem src : linkedSources)
+            linkedPaths.add(src.getPath());
+        if (commitChangedFiles != null) {
+            for (Map.Entry<String, List<String>> entry : commitChangedFiles.entrySet()) {
+                String hash = entry.getKey();
+                String msg = commitMessages.get(hash);
+                boolean touched = false;
+                for (String path : entry.getValue()) {
+                    if (linkedPaths.contains(path)) {
+                        touched = true;
+                        break;
+                    }
+                }
+                if (!touched && msg != null) {
+                    String lower = msg.toLowerCase(Locale.ROOT);
+                    if (lower.contains(reqIdLower) || matchesAnyKeyword(lower, keywords))
+                        touched = true;
+                }
+                if (touched) {
+                    String shortHash = hash.length() > 8 ? hash.substring(0, 8) : hash;
+                    String firstLine = msg != null ? msg.split("\\r?\\n")[0] : "";
+                    return shortHash + " - " + firstLine;
+                }
+            }
+        }
+        return null;
     }
 
     private void expandDomainKeywords(Set<String> keywords, @Nullable Integer reqNum) {

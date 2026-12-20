@@ -52,6 +52,8 @@ public class DefaultReportService implements ReportService {
         collectors.put(ReportDomain.USERS, new UserReportCollector());
         collectors.put(ReportDomain.AUDIT_EVENTS, new AuditEventReportCollector());
         collectors.put(ReportDomain.BUILDS, new BuildReportCollector());
+        collectors.put(ReportDomain.CONFIGURATION_BASELINES, new BaselineReportCollector());
+        collectors.put(ReportDomain.CONFIGURATION_AUDITS, new ConfigurationAuditReportCollector());
     }
 
     @Override

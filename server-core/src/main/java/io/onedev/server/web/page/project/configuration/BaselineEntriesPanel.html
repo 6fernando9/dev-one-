@@ -1,0 +1,35 @@
+<wicket:panel>
+	<div class="baseline-entries-panel">
+		<div class="modal-header">
+			<h5 class="modal-title">Elementos de la línea base <span wicket:id="baselineTitle" class="font-weight-bold"></span></h5>
+			<button wicket:id="close" type="button" class="close"><wicket:svg href="times" class="icon"/></button>
+		</div>
+		<div class="modal-body">
+			<table class="table table-sm table-hover mb-0">
+				<thead>
+					<tr>
+						<th>Código</th>
+						<th>Tipo</th>
+						<th>Título</th>
+						<th>Versión congelada</th>
+						<th>Estado actual</th>
+						<th>Deriva</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr wicket:id="entries">
+						<td class="font-weight-bold"><span wicket:id="code"></span></td>
+						<td><span wicket:id="type"></span></td>
+						<td wicket:id="title"></td>
+						<td><code wicket:id="frozenVersion"></code></td>
+						<td><span wicket:id="currentStatus"></span></td>
+						<td><span wicket:id="drift"></span></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="modal-footer">
+			<a wicket:id="closeFooter" class="btn btn-secondary">Cerrar</a>
+		</div>
+	</div>
+</wicket:panel>

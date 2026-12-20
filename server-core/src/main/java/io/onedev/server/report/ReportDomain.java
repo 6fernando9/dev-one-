@@ -19,7 +19,9 @@ public enum ReportDomain {
     PULL_REQUESTS("Pull Requests", Arrays.asList("number", "title", "status", "submitter", "targetBranch", "sourceBranch", "createDate", "updateDate")),
     USERS("Users and Roles", Arrays.asList("name", "fullName", "type", "email")),
     AUDIT_EVENTS("Audit Events", Arrays.asList("date", "severity", "action", "actor", "ipAddress", "project", "summary")),
-    BUILDS("Builds and CI/CD", Arrays.asList("number", "jobName", "status", "submitDate", "finishDate", "refName", "version"));
+    BUILDS("Builds and CI/CD", Arrays.asList("number", "jobName", "status", "submitDate", "finishDate", "refName", "version")),
+    CONFIGURATION_BASELINES("Configuration Baselines", Arrays.asList("name", "version", "status", "basedOnRevision", "entries", "approvedBy", "approvedAt")),
+    CONFIGURATION_AUDITS("Configuration Audits", Arrays.asList("id", "type", "baseline", "status", "auditor", "startedAt", "completedAt", "findings", "conclusion"));
 
     private final String displayNameKey;
     private final List<String> availableColumns;

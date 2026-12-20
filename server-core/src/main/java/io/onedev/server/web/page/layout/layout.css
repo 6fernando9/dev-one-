@@ -455,3 +455,47 @@
 	max-width: 640px;
 }
 
+/* Botón flotante de IA (FAB) */
+.chat-fab {
+	position: fixed;
+	right: 24px;
+	bottom: 24px;
+	z-index: 1035;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	color: #fff !important;
+	background: linear-gradient(135deg, #3699FF 0%, #8950FC 100%);
+	box-shadow: 0 6px 16px rgba(54, 153, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.12);
+	transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.chat-fab:hover,
+.chat-fab:focus {
+	color: #fff !important;
+	transform: translateY(-2px);
+	box-shadow: 0 10px 22px rgba(54, 153, 255, 0.45), 0 3px 6px rgba(0, 0, 0, 0.16);
+	text-decoration: none;
+}
+.chat-fab:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+.chat-fab .icon {
+	width: 26px;
+	height: 26px;
+}
+.dark-mode .chat-fab {
+	background: linear-gradient(135deg, #2b6fd6 0%, #6d3fd8 100%);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+@media (max-width: 767.98px) {
+	.chat-fab {
+		right: calc(16px + env(safe-area-inset-right, 0px));
+		bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+		width: 52px;
+		height: 52px;
+	}
+}

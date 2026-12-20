@@ -503,6 +503,14 @@ public class SecurityUtils extends org.apache.shiro.SecurityUtils {
 	public static boolean canManageProject(Subject subject, Project project) {
 		return subject.isPermitted(new ProjectPermission(project, new ManageProject()));
 	}
+
+	public static boolean canManageConfiguration(Project project) {
+		return canManageConfiguration(getSubject(), project);
+	}
+
+	public static boolean canManageConfiguration(Subject subject, Project project) {
+		return subject.isPermitted(new ProjectPermission(project, new io.onedev.server.security.permission.ManageConfiguration()));
+	}
 	
 	public static boolean canManageIssues(Project project) {
 		return canManageIssues(getSubject(), project);

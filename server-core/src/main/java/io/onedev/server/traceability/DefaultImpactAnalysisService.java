@@ -55,18 +55,21 @@ public class DefaultImpactAnalysisService implements ImpactAnalysisService {
         ChangeTypeCategory category = detectCategory(commitMessage, changedFiles);
 
         ChatModel model = getChatModel();
-        if (model != null) {
-            try {
-                ChangeImpactAnalysis aiAnalysis = analyzeWithAi(model, commitHash, commitMessage, authorName, directlyChanged, diffContent);
-                if (aiAnalysis != null) {
-                    return aiAnalysis;
-                }
-            } catch (Exception e) {
-                logger.warn("Error analizando commit con IA (se usará motor heurístico de respaldo): {}", e.getMessage());
-            }
+        if (model == null) {
+            throw new io.onedev.commons.utils.ExplicitException(
+                "El análisis de impacto requiere un modelo de IA configurado (Administration -> Settings -> Lite AI Model). "
+                + "No hay fallback heurístico habilitado por política de trazabilidad.");
         }
-
-        return analyzeHeuristically(commitHash, commitMessage, authorName, category, directlyChanged);
+        try {
+            ChangeImpactAnalysis aiAnalysis = analyzeWithAi(model, commitHash, commitMessage, authorName, directlyChanged, diffContent);
+            if (aiAnalysis != null)
+                return aiAnalysis;
+            throw new io.onedev.commons.utils.ExplicitException("La IA no devolvió un resultado válido para el análisis de impacto");
+        } catch (io.onedev.commons.utils.ExplicitException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new io.onedev.commons.utils.ExplicitException("Error analizando commit con IA: " + e.getMessage());
+        }
     }
 
     @Nullable

@@ -543,6 +543,11 @@ public class CoreModule extends AbstractPluginModule {
 		bind(ChangeProposalService.class).to(DefaultChangeProposalService.class);
 		bind(TraceabilityMatrixService.class).to(DefaultTraceabilityMatrixService.class);
 		bind(TraceabilityGateService.class).to(DefaultTraceabilityGateService.class);
+
+		bind(io.onedev.server.service.ConfigurationItemService.class).to(io.onedev.server.service.impl.DefaultConfigurationItemService.class);
+		bind(io.onedev.server.service.BaselineService.class).to(io.onedev.server.service.impl.DefaultBaselineService.class);
+		bind(io.onedev.server.service.ConfigurationAuditService.class).to(io.onedev.server.service.impl.DefaultConfigurationAuditService.class);
+		bind(io.onedev.server.service.ImpactAnalysisRecordService.class).to(io.onedev.server.service.impl.DefaultImpactAnalysisRecordService.class);
 		bind(ReportService.class).to(DefaultReportService.class);
 		bind(IssueInfoService.class).to(DefaultIssueInfoService.class);
 		bind(VisitInfoService.class).to(DefaultVisitInfoService.class);

@@ -18,12 +18,15 @@ import io.onedev.server.event.Listen;
 import io.onedev.server.event.project.RefUpdated;
 import io.onedev.server.git.GitUtils;
 import io.onedev.server.model.Project;
+import io.onedev.server.service.ConfigurationItemService;
 import io.onedev.server.service.ProjectService;
 
 /**
  * Listener reactivo de eventos de repositorio SCM.
- * Intercepta cada git push (RefUpdated), extrae el diff de código y dispara el
- * análisis de impacto asistido por IA (RF2) y la generación de propuestas (RF3).
+ * Intercepta cada git push (RefUpdated), sincroniza los elementos de configuración de la
+ * revisión, extrae el diff de código y dispara el análisis de impacto asistido por IA (RF2),
+ * registrando siempre el resultado (éxito o fallo explícito) y reabriendo los elementos
+ * afectados que estaban aprobados o en una línea base.
  */
 @Singleton
 public class CommitImpactListener {
@@ -33,14 +36,23 @@ public class CommitImpactListener {
     private final ImpactAnalysisService impactAnalysisService;
     private final ProjectService projectService;
     private final ChangeProposalService changeProposalService;
+    private final io.onedev.server.service.ImpactAnalysisRecordService impactRecordService;
+    private final ConfigurationItemService configItemService;
+    private final ConfigItemClassifier classifier;
 
     @Inject
     public CommitImpactListener(ImpactAnalysisService impactAnalysisService,
                                 ProjectService projectService,
-                                ChangeProposalService changeProposalService) {
+                                ChangeProposalService changeProposalService,
+                                io.onedev.server.service.ImpactAnalysisRecordService impactRecordService,
+                                ConfigurationItemService configItemService,
+                                ConfigItemClassifier classifier) {
         this.impactAnalysisService = impactAnalysisService;
         this.projectService = projectService;
         this.changeProposalService = changeProposalService;
+        this.impactRecordService = impactRecordService;
+        this.configItemService = configItemService;
+        this.classifier = classifier;
     }
 
     @Listen
@@ -90,11 +102,42 @@ public class CommitImpactListener {
                 diffContent = baos.toString("UTF-8");
             }
 
-            ChangeImpactAnalysis analysis = impactAnalysisService.analyze(
-                commitHash, commitMessage, authorName, changedFiles, diffContent
-            );
+            // 1) Sincronizar los elementos de configuración de la revisión empujada (R2)
+            try {
+                configItemService.sync(project, branchName);
+            } catch (Exception e) {
+                logger.warn("No se pudieron sincronizar los elementos de configuración para {}: {}",
+                    branchName, e.getMessage());
+            }
 
-            logger.info("Análisis de impacto completado para commit {}: Categoría={}, Drift={}, Elementos Impactados={}",
+            // 2) Análisis de impacto: IA obligatoria; si falla se registra explícitamente (R3)
+            ChangeImpactAnalysis analysis;
+            try {
+                analysis = impactAnalysisService.analyze(
+                    commitHash, commitMessage, authorName, changedFiles, diffContent
+                );
+                impactRecordService.save(project, analysis, "SUCCESS", null);
+            } catch (Exception e) {
+                String error = e.getMessage() != null ? e.getMessage() : e.toString();
+                logger.error("Análisis de impacto falló para commit {}: {}", commitHash, error);
+                analysis = buildDeterministicAnalysis(commitHash, commitMessage, authorName, changedFiles);
+                String status = analysis.getImpactedItems().isEmpty() ? "FAILED" : "PARTIAL";
+                impactRecordService.save(project, analysis, status, error);
+            }
+
+            // 3) Reabrir elementos de configuración aprobados/baselined afectados por el commit
+            for (String path : changedFiles) {
+                configItemService.markChangedByReference(project, path, commitHash,
+                    "Archivo modificado en el commit");
+            }
+            for (ImpactedItem impacted : analysis.getImpactedItems()) {
+                if (impacted.getSuggestedPath() != null) {
+                    configItemService.markChangedByReference(project, impacted.getSuggestedPath(), commitHash,
+                        impacted.getReason());
+                }
+            }
+
+            logger.info("Análisis de impacto registrado para commit {}: Categoría={}, Drift={}, Elementos Impactados={}",
                 commitHash.substring(0, Math.min(8, commitHash.length())),
                 analysis.getCategory(),
                 analysis.hasDrift(),
@@ -110,5 +153,22 @@ public class CommitImpactListener {
         } catch (Exception e) {
             logger.error("Error al interceptar y procesar el commit {}: {}", newCommitId.name(), e.getMessage(), e);
         }
+    }
+
+    private ChangeImpactAnalysis buildDeterministicAnalysis(String commitHash, String commitMessage,
+                                                            String authorName, List<String> changedFiles) {
+        List<ConfigItem> directlyChanged = classifier.classifyPaths(changedFiles);
+        List<ImpactedItem> deterministicItems = new ArrayList<ImpactedItem>();
+        for (ConfigItem item : directlyChanged) {
+            deterministicItems.add(new ImpactedItem(
+                item.getType(),
+                item.getPath(),
+                "Archivo modificado en el commit (mapeo determinista por ruta)",
+                "Revisar y actualizar el elemento de configuración"
+            ));
+        }
+        ChangeTypeCategory category = impactAnalysisService.detectCategory(commitMessage, changedFiles);
+        return new ChangeImpactAnalysis(commitHash, commitMessage, authorName,
+            category, commitMessage, directlyChanged, deterministicItems, false);
     }
 }

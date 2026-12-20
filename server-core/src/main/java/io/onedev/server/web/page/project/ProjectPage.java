@@ -41,6 +41,17 @@ import io.onedev.server.OneDev;
 import io.onedev.server.ai.ChatTool;
 import io.onedev.server.ai.ChatToolAware;
 import io.onedev.server.ai.tools.issue.CreateIssue;
+import io.onedev.server.ai.tools.configuration.CompareBaseline;
+import io.onedev.server.ai.tools.configuration.GetConfigurationItem;
+import io.onedev.server.ai.tools.configuration.GetTraceabilityOverview;
+import io.onedev.server.ai.tools.configuration.ListAuditFindings;
+import io.onedev.server.ai.tools.configuration.ListAudits;
+import io.onedev.server.ai.tools.configuration.ListBaselines;
+import io.onedev.server.ai.tools.configuration.ListConfigurationItems;
+import io.onedev.server.ai.tools.configuration.ListImpactRecords;
+import io.onedev.server.ai.tools.build.GetBuildFailure;
+import io.onedev.server.ai.tools.build.GetLastFailedBuild;
+import io.onedev.server.ai.tools.build.ListBuilds;
 import io.onedev.server.model.Project;
 import io.onedev.server.search.entity.project.ProjectQuery;
 import io.onedev.server.security.SecurityUtils;
@@ -66,6 +77,10 @@ import io.onedev.server.web.page.layout.SidebarMenuItem;
 import io.onedev.server.web.page.project.blob.ProjectBlobPage;
 import io.onedev.server.web.page.project.wiki.ProjectWikiPage;
 import io.onedev.server.web.page.project.traceability.ProjectTraceabilityPage;
+import io.onedev.server.web.page.project.configuration.ProjectConfigurationPage;
+import io.onedev.server.web.page.project.configuration.ProjectBaselinesPage;
+import io.onedev.server.web.page.project.configuration.ProjectConfigurationAuditsPage;
+import io.onedev.server.web.page.project.configuration.ProjectImpactAnalysisPage;
 import io.onedev.server.web.page.project.reports.ProjectReportsPage;
 import io.onedev.server.web.page.project.setting.wiki.WikiSettingPage;
 import io.onedev.server.web.page.project.branches.ProjectBranchesPage;
@@ -264,6 +279,9 @@ public abstract class ProjectPage extends LayoutPage implements ProjectAware, Ch
 		if (getProject().isCodeManagement() && SecurityUtils.canReadCode(getProject())) {
 			menuItems.add(new SidebarMenuItem.Page("fork", _T("Traceability"),
 					ProjectTraceabilityPage.class, ProjectTraceabilityPage.paramsOf(getProject())));
+
+			menuItems.add(new SidebarMenuItem.Page("database", _T("Configuration"),
+					ProjectConfigurationPage.class, ProjectConfigurationPage.paramsOf(getProject())));
 		}
 		if (SecurityUtils.canAccessProject(getProject())) {
 			menuItems.add(new SidebarMenuItem.Page("file", _T("Reports"),
@@ -598,6 +616,18 @@ public abstract class ProjectPage extends LayoutPage implements ProjectAware, Ch
 		var tools = new ArrayList<ChatTool>();
 		if (getProject().isIssueManagement()) 
 			tools.add(wrapForChat(new CreateIssue(getProject().getId())));
+		long projectId = getProject().getId();
+		tools.add(wrapForChat(new ListConfigurationItems(projectId)));
+		tools.add(wrapForChat(new GetConfigurationItem(projectId)));
+		tools.add(wrapForChat(new ListBaselines(projectId)));
+		tools.add(wrapForChat(new CompareBaseline(projectId)));
+		tools.add(wrapForChat(new ListAuditFindings(projectId)));
+		tools.add(wrapForChat(new ListAudits(projectId)));
+		tools.add(wrapForChat(new ListImpactRecords(projectId)));
+		tools.add(wrapForChat(new GetTraceabilityOverview(projectId)));
+		tools.add(wrapForChat(new ListBuilds(projectId)));
+		tools.add(wrapForChat(new GetBuildFailure(projectId)));
+		tools.add(wrapForChat(new GetLastFailedBuild(projectId)));
 		return tools;
 	}
 

@@ -92,6 +92,8 @@ public class Role extends AbstractEntity implements BasePermission {
 	private String description;
 	
 	private boolean manageProject;
+
+	private boolean manageConfiguration;
 	
 	private boolean createChildren;
 	
@@ -185,6 +187,16 @@ public class Role extends AbstractEntity implements BasePermission {
 
 	public void setManageProject(boolean manageProject) {
 		this.manageProject = manageProject;
+	}
+
+	@Editable(order=205, name="Configuration Management", description="Permission to approve configuration items, baselines and configuration audits (Configuration Manager role)")
+	@DependsOn(property="manageProject", value="false")
+	public boolean isManageConfiguration() {
+		return manageConfiguration;
+	}
+
+	public void setManageConfiguration(boolean manageConfiguration) {
+		this.manageConfiguration = manageConfiguration;
 	}
 	
 	@Editable(order=210, name="Create Child Projects", description="Create child projects under a project")
@@ -432,6 +444,8 @@ public class Role extends AbstractEntity implements BasePermission {
 		
 		if (manageProject) 
 			permissions.add(new ManageProject());
+		if (manageConfiguration)
+			permissions.add(new io.onedev.server.security.permission.ManageConfiguration());
 		if (createChildren)
 			permissions.add(new CreateChildren());
 		if (manageCodeComments)

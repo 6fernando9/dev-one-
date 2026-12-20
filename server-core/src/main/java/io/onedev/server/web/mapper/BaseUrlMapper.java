@@ -102,6 +102,11 @@ import io.onedev.server.web.page.project.NewProjectPage;
 import io.onedev.server.web.page.project.NoProjectStoragePage;
 import io.onedev.server.web.page.project.auditlog.ProjectAuditLogPage;
 import io.onedev.server.web.page.project.reports.ProjectReportsPage;
+import io.onedev.server.web.page.project.configuration.ProjectConfigurationPage;
+import io.onedev.server.web.page.project.configuration.ProjectConfigurationItemsPage;
+import io.onedev.server.web.page.project.configuration.ProjectBaselinesPage;
+import io.onedev.server.web.page.project.configuration.ProjectConfigurationAuditsPage;
+import io.onedev.server.web.page.project.configuration.ProjectImpactAnalysisPage;
 import io.onedev.server.web.page.project.ProjectListPage;
 import io.onedev.server.web.page.project.blob.ProjectBlobPage;
 import io.onedev.server.web.page.project.branches.ProjectBranchesPage;
@@ -440,6 +445,11 @@ public class BaseUrlMapper extends CompoundRequestMapper {
 		add(new ProjectPageMapper("${project}/~compare", RevisionComparePage.class));
 		add(new ProjectPageMapper("${project}/~stats/code/contribs", CodeContribsPage.class));
 		add(new ProjectPageMapper("${project}/~reports", ProjectReportsPage.class));
+		add(new ProjectPageMapper("${project}/~configuration", ProjectConfigurationPage.class));
+		add(new ProjectPageMapper("${project}/~configuration/items", ProjectConfigurationItemsPage.class));
+		add(new ProjectPageMapper("${project}/~configuration/baselines", ProjectBaselinesPage.class));
+		add(new ProjectPageMapper("${project}/~configuration/audits", ProjectConfigurationAuditsPage.class));
+		add(new ProjectPageMapper("${project}/~configuration/impact", ProjectImpactAnalysisPage.class));
 
 		add(new ProjectPageMapper("${project}/~branches", ProjectBranchesPage.class));
 		add(new ProjectPageMapper("${project}/~tags", ProjectTagsPage.class));

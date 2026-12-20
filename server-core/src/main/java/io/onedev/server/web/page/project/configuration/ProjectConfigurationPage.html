@@ -1,0 +1,433 @@
+<wicket:extend>
+	<div class="p-3 p-sm-4 project-configuration">
+	<style>
+		.project-configuration .cm-help {
+			position: relative;
+			border: 1px solid #e3e8f0;
+			border-left: 4px solid var(--cm-accent, #0d6efd);
+			border-radius: .5rem;
+			background: linear-gradient(135deg, var(--cm-bg, #f5f9ff) 0%, #ffffff 65%);
+			padding: 1rem 1.1rem .9rem;
+			margin-bottom: 1.25rem;
+			box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+			color: #475467;
+		}
+		.project-configuration .cm-help--baselines { --cm-accent: #0f9d9a; --cm-bg: #f2fbfa; }
+		.project-configuration .cm-help--audits { --cm-accent: #d97706; --cm-bg: #fffaf0; }
+		.project-configuration .cm-help--impact { --cm-accent: #7c3aed; --cm-bg: #f7f4ff; }
+		.project-configuration .cm-help-head {
+			display: flex; align-items: center; justify-content: space-between;
+			gap: .75rem; margin-bottom: .75rem; flex-wrap: wrap;
+		}
+		.project-configuration .cm-help-title {
+			display: flex; align-items: center; font-weight: 700; font-size: .9rem; color: #1f2937;
+		}
+		.project-configuration .cm-help-title .icon { color: var(--cm-accent, #0d6efd); }
+		.project-configuration .cm-help-section {
+			font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+			color: #6b7280; margin-bottom: .45rem;
+		}
+		.project-configuration .cm-help-item { font-size: .8rem; line-height: 1.45; color: #475467; margin-bottom: .35rem; }
+		.project-configuration .cm-help-item:last-child { margin-bottom: 0; }
+		.project-configuration .cm-help-item code { color: #334155; }
+		.project-configuration .cm-chip {
+			display: inline-block; padding: .05rem .42rem; margin: 0 .18rem .12rem 0;
+			border-radius: .25rem; background: #eef2f7; color: #344054;
+			border: 1px solid #e2e8f0; font-size: .74rem; font-weight: 600;
+		}
+		.project-configuration .cm-help-note {
+			margin-top: .7rem; padding: .45rem .6rem; border-radius: .35rem;
+			background: rgba(255,255,255,.75); border: 1px dashed #d0d5dd;
+			font-size: .78rem; color: #475467;
+		}
+		.project-configuration .cm-help .badge { font-weight: 600; margin: 0 .18rem .12rem 0; }
+
+		.dark-mode .project-configuration .cm-help {
+			border-color: var(--dark-mode-lighter-dark);
+			border-left-color: var(--cm-accent, #3699FF);
+			background: linear-gradient(135deg, var(--cm-bg-dark, #212e48) 0%, var(--dark-mode-dark) 65%);
+			box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+			color: var(--dark-mode-gray);
+		}
+		.dark-mode .project-configuration .cm-help--items { --cm-bg-dark: #212e48; }
+		.dark-mode .project-configuration .cm-help--baselines { --cm-bg-dark: #1c3238; }
+		.dark-mode .project-configuration .cm-help--audits { --cm-bg-dark: #392f28; }
+		.dark-mode .project-configuration .cm-help--impact { --cm-bg-dark: #2f264f; }
+		.dark-mode .project-configuration .cm-help-title { color: #e5e7eb; }
+		.dark-mode .project-configuration .cm-help-section { color: var(--dark-mode-gray); }
+		.dark-mode .project-configuration .cm-help-item { color: var(--dark-mode-light-gray); }
+		.dark-mode .project-configuration .cm-help-item code { color: #cbd5e1; background: rgba(255,255,255,.06); }
+		.dark-mode .project-configuration .cm-chip {
+			background: var(--dark-mode-light-dark); color: var(--dark-mode-light-gray);
+			border-color: var(--dark-mode-lighter-dark);
+		}
+		.dark-mode .project-configuration .cm-help-note {
+			background: rgba(0, 0, 0, .22); border-color: var(--dark-mode-lighter-dark);
+			color: var(--dark-mode-light-gray);
+		}
+	</style>
+		<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+			<div>
+				<h4 class="mb-1 font-weight-bold">Configuration Management</h4>
+				<div class="text-muted small">Gestión formal de elementos de configuración, líneas base, auditorías y análisis de impacto (IEEE 828).</div>
+			</div>
+		</div>
+
+		<ul class="nav nav-tabs mb-4" role="tablist">
+			<li class="nav-item"><a wicket:id="tabItems" class="nav-link"><span wicket:id="label"></span></a></li>
+			<li class="nav-item"><a wicket:id="tabBaselines" class="nav-link"><span wicket:id="label"></span></a></li>
+			<li class="nav-item"><a wicket:id="tabAudits" class="nav-link"><span wicket:id="label"></span></a></li>
+			<li class="nav-item"><a wicket:id="tabImpact" class="nav-link"><span wicket:id="label"></span></a></li>
+			<li class="nav-item"><a wicket:id="tabTraceability" class="nav-link"><span wicket:id="label"></span></a></li>
+		</ul>
+
+		<!-- ITEMS -->
+		<div wicket:id="itemsTab">
+			<div class="cm-help cm-help--items">
+				<div class="cm-help-head">
+					<div class="cm-help-title"><wicket:svg href="info-circle" class="icon mr-2"/>Cómo leer los elementos de configuración</div>
+					<span class="badge badge-primary">Items</span>
+				</div>
+				<div class="row">
+					<div class="col-lg-7">
+						<div class="cm-help-section">Campos</div>
+						<div class="cm-help-item"><span class="cm-chip">Código</span> Identificador único del elemento, formato <code>CI-&lt;TIPO&gt;-&lt;secuencia&gt;</code> (ej. <code>CI-SRC-0001</code>).</div>
+						<div class="cm-help-item"><span class="cm-chip">Tipo</span> Categoría del elemento: requisito, código, test, ADR, modelo de datos, wiki, infraestructura o tarea.</div>
+						<div class="cm-help-item"><span class="cm-chip">Título</span> Nombre descriptivo detectado del archivo o issue.</div>
+						<div class="cm-help-item"><span class="cm-chip">Referencia</span> Ruta del archivo en el repositorio o <code>#número</code> de issue.</div>
+						<div class="cm-help-item"><span class="cm-chip">Estado</span>
+							<span class="badge badge-light">DRAFT</span> sin revisar
+							<span class="badge badge-warning">UNDER_REVIEW</span> en revisión
+							<span class="badge badge-success">APPROVED</span> aceptado
+							<span class="badge badge-info">BASELINED</span> congelado en línea base
+							<span class="badge badge-warning">CHANGED</span> cambió tras aprobar
+							<span class="badge badge-danger">REJECTED</span> rechazado
+							<span class="badge badge-secondary">DEPRECATED</span> ya no existe
+						</div>
+						<div class="cm-help-item"><span class="cm-chip">Versión aprobada</span> Hash del contenido que fue aprobado; si cambia el archivo, el elemento pasa a <code>CHANGED</code>.</div>
+					</div>
+					<div class="col-lg-5">
+						<div class="cm-help-section">Acciones</div>
+						<div class="cm-help-item"><span class="cm-chip">Sincronizar</span> Descubre o actualiza elementos desde el repositorio.</div>
+						<div class="cm-help-item"><span class="cm-chip">Enviar</span> Pasa el elemento a revisión (<code>UNDER_REVIEW</code>).</div>
+						<div class="cm-help-item"><span class="cm-chip">Aprobar</span> Acepta la versión actual; requiere permiso Configuration Manager.</div>
+						<div class="cm-help-item"><span class="cm-chip">Rechazar</span> Rechaza un elemento en revisión.</div>
+						<div class="cm-help-item"><span class="cm-chip">Historial</span> Muestra las revisiones del elemento (estado, fecha, usuario y comentario).</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row mb-4">
+				<div class="col-6 col-lg-3 mb-2"><div class="card text-center p-3"><div class="small text-uppercase font-weight-bold text-muted">Total CI</div><h3 class="mb-0 font-weight-bold text-primary"><span wicket:id="totalItems"></span></h3></div></div>
+				<div class="col-6 col-lg-3 mb-2"><div class="card text-center p-3"><div class="small text-uppercase font-weight-bold text-muted">Aprobados</div><h3 class="mb-0 font-weight-bold text-success"><span wicket:id="approvedItems"></span></h3></div></div>
+				<div class="col-6 col-lg-3 mb-2"><div class="card text-center p-3"><div class="small text-uppercase font-weight-bold text-muted">Borrador</div><h3 class="mb-0 font-weight-bold text-secondary"><span wicket:id="draftItems"></span></h3></div></div>
+				<div class="col-6 col-lg-3 mb-2"><div class="card text-center p-3"><div class="small text-uppercase font-weight-bold text-muted">En Baseline</div><h3 class="mb-0 font-weight-bold text-info"><span wicket:id="baselinedItems"></span></h3></div></div>
+			</div>
+
+			<div class="card mb-3">
+				<div class="card-body">
+					<div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+						<form wicket:id="filterForm" class="form-inline">
+							<label class="mr-2 small font-weight-bold">Tipo</label>
+							<select wicket:id="typeChoice" class="form-control form-control-sm mr-3"></select>
+							<label class="mr-2 small font-weight-bold">Estado</label>
+							<select wicket:id="statusChoice" class="form-control form-control-sm mr-3"></select>
+							<button type="submit" class="btn btn-outline-secondary btn-sm">Filtrar</button>
+						</form>
+						<a wicket:id="sync" class="btn btn-primary btn-sm">Sincronizar</a>
+					</div>
+
+					<div wicket:id="itemsEmpty" class="text-center py-4">
+						<h5 class="font-weight-bold">No hay elementos de configuración</h5>
+						<p class="text-muted small mb-0">Pulsa <b>Sincronizar</b> para descubrir los elementos del repositorio (requisitos, código, tests, ADRs, ERD, wiki e issues).</p>
+					</div>
+
+					<table class="table table-sm table-hover mb-0">
+						<thead><tr><th>Código</th><th>Tipo</th><th>Título</th><th>Referencia</th><th>Estado</th><th>Versión aprobada</th><th>Acciones</th></tr></thead>
+						<tbody>
+							<tr wicket:id="items">
+								<td><span wicket:id="code" class="font-weight-bold"></span></td>
+								<td><span wicket:id="type" class="small"></span></td>
+								<td wicket:id="title"></td>
+								<td><a wicket:id="referenceLink"><code wicket:id="reference"></code></a></td>
+								<td><span wicket:id="status"></span></td>
+								<td><small wicket:id="approvedVersion"></small></td>
+								<td>
+									<a wicket:id="submit" class="btn btn-xs btn-outline-secondary">Enviar</a>
+									<a wicket:id="approve" class="btn btn-xs btn-success">Aprobar</a>
+									<a wicket:id="reject" class="btn btn-xs btn-danger">Rechazar</a>
+									<a wicket:id="history" class="btn btn-xs btn-outline-info">Historial</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div wicket:id="historyPanel" class="card">
+				<div class="card-body">
+					<h5 wicket:id="historyTitle" class="font-weight-bold mb-3"></h5>
+					<table class="table table-sm mb-0">
+						<thead><tr><th>Estado</th><th>Fecha</th><th>Versión</th><th>Usuario</th><th>Comentario</th></tr></thead>
+						<tbody>
+							<tr wicket:id="revisions">
+								<td><span wicket:id="revStatus" class="badge"></span></td>
+								<td><small wicket:id="revDate"></small></td>
+								<td><code wicket:id="revVersion" class="small"></code></td>
+								<td wicket:id="revUser">
+									<a wicket:id="userLink" class="d-inline-flex align-items-center">
+										<img wicket:id="avatar" class="avatar mr-1"/>
+										<span wicket:id="userName"></span>
+									</a>
+									<span wicket:id="systemUser" class="text-muted">Sistema</span>
+								</td>
+								<td wicket:id="revComment"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- BASELINES -->
+		<div wicket:id="baselinesTab">
+			<div class="cm-help cm-help--baselines">
+				<div class="cm-help-head">
+					<div class="cm-help-title"><wicket:svg href="info-circle" class="icon mr-2"/>Cómo leer las líneas base</div>
+					<span class="badge badge-info">Baselines</span>
+				</div>
+				<div class="row">
+					<div class="col-lg-7">
+						<div class="cm-help-section">Campos</div>
+						<div class="cm-help-item"><span class="cm-chip">Nombre / Versión</span> Identificación de la foto de configuración (ej. <code>BL-1.0</code> / <code>1.0</code>).</div>
+						<div class="cm-help-item"><span class="cm-chip">Estado</span>
+							<span class="badge badge-light">DRAFT</span> recién creada
+							<span class="badge badge-warning">PENDING_APPROVAL</span> pendiente
+							<span class="badge badge-success">APPROVED</span> oficial
+							<span class="badge badge-secondary">SUPERSEDED</span> reemplazada por una posterior
+						</div>
+						<div class="cm-help-item"><span class="cm-chip">Elementos</span> Número de elementos de configuración congelados en la línea base.</div>
+						<div class="cm-help-item"><span class="cm-chip">Revisión</span> Rama o revisión del repositorio sobre la que se tomó la foto.</div>
+					</div>
+					<div class="col-lg-5">
+						<div class="cm-help-section">Acciones</div>
+						<div class="cm-help-item"><span class="cm-chip">Crear</span> Congela los elementos <code>APPROVED</code>/<code>BASELINED</code> de la rama seleccionada. Si no hay aprobados, falla explícitamente.</div>
+						<div class="cm-help-item"><span class="cm-chip">Aprobar</span> Oficializa la línea base, pasa sus elementos a <code>BASELINED</code> y marca como <code>SUPERSEDED</code> la anterior. Se bloquea si hay drift o hallazgos altos abiertos.</div>
+						<div class="cm-help-item"><span class="cm-chip">Comparar</span> Muestra las diferencias entre la línea base y el estado actual (drift): añadidos, cambiados, eliminados o no aprobados.</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="font-weight-bold mb-3">Crear línea base</h5>
+					<form wicket:id="createForm" class="form-row align-items-end">
+						<div class="col-md-3 mb-2"><label class="small font-weight-bold">Nombre</label><input wicket:id="name" type="text" class="form-control form-control-sm"></div>
+						<div class="col-md-2 mb-2"><label class="small font-weight-bold">Versión</label><input wicket:id="version" type="text" class="form-control form-control-sm"></div>
+						<div class="col-md-3 mb-2"><label class="small font-weight-bold">Descripción</label><input wicket:id="description" type="text" class="form-control form-control-sm"></div>
+						<div class="col-md-2 mb-2"><label class="small font-weight-bold">Rama / Revisión</label><select wicket:id="branch" class="form-control form-control-sm"></select></div>
+						<div class="col-md-2 mb-2"><button type="submit" class="btn btn-primary btn-sm btn-block">Crear</button></div>
+					</form>
+				</div>
+			</div>
+
+			<div wicket:id="baselinesEmpty" class="card mb-3"><div class="card-body text-center py-4">
+				<h5 class="font-weight-bold">No hay líneas base</h5>
+				<p class="text-muted small mb-0">Crea una línea base para congelar la versión exacta de los elementos de configuración.</p>
+			</div></div>
+
+			<div class="card mb-3">
+				<div class="card-body">
+					<table class="table table-sm table-hover mb-0">
+						<thead><tr><th>Nombre</th><th>Versión</th><th>Estado</th><th>Elementos</th><th>Revisión</th><th>Acciones</th></tr></thead>
+						<tbody>
+							<tr wicket:id="baselines">
+								<td class="font-weight-bold" wicket:id="name"></td>
+								<td wicket:id="version"></td>
+								<td><span wicket:id="status"></span></td>
+								<td><a wicket:id="entries" class="badge badge-light"><span wicket:id="entriesCount"></span></a></td>
+								<td><code wicket:id="revision"></code></td>
+								<td>
+									<a wicket:id="approve" class="btn btn-xs btn-success">Aprobar</a>
+									<a wicket:id="compare" class="btn btn-xs btn-outline-secondary">Comparar</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div wicket:id="comparePanel" class="card">
+				<div class="card-body">
+					<h5 wicket:id="compareTitle" class="font-weight-bold mb-2"></h5>
+					<div class="text-muted small mb-3">Compara la línea base congelada con el inventario actual. Cada fila es un elemento de configuración; no es un diff de contenido.</div>
+					<div wicket:id="compareNoDiff" class="alert alert-success mb-0">Sin diferencias respecto a la línea base.</div>
+					<table class="table table-sm table-hover mb-0">
+						<thead><tr><th>Cambio</th><th>Código</th><th>Detalle</th></tr></thead>
+						<tbody>
+							<tr wicket:id="compareDiffs">
+								<td><span wicket:id="diffAction"></span></td>
+								<td class="font-weight-bold"><span wicket:id="diffCode"></span></td>
+								<td wicket:id="diffDetail"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- AUDITS -->
+		<div wicket:id="auditsTab">
+			<div class="cm-help cm-help--audits">
+				<div class="cm-help-head">
+					<div class="cm-help-title"><wicket:svg href="info-circle" class="icon mr-2"/>Cómo funcionan las auditorías de configuración</div>
+					<span class="badge badge-warning">Audits</span>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="cm-help-section">Antes de iniciar</div>
+						<div class="cm-help-item">Debes seleccionar una <span class="cm-chip">baseline</span> y un <span class="cm-chip">tipo</span>:
+							<code>PCA</code> (auditoría física: lo que hay en el repositorio frente a la línea base) o
+							<code>FCA</code> (auditoría funcional: requisitos frente a código y documentación).</div>
+						<div class="cm-help-item">El <span class="cm-chip">checklist</span> IEEE 828 es editable por proyecto y se usa como referencia de la revisión.</div>
+						<div class="cm-help-item">Al iniciar se generan <b>hallazgos automáticos</b> por drift, elementos sin aprobar, requisitos sin código y hallazgos altos heredados de auditorías anteriores.</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="cm-help-section">Acciones</div>
+						<div class="cm-help-item"><span class="cm-chip">Iniciar</span> Crea la auditoría en estado <code>IN_PROGRESS</code> y calcula los hallazgos.</div>
+						<div class="cm-help-item"><span class="cm-chip">Resolver</span> Marca un hallazgo como corregido (<code>RESOLVED</code>).</div>
+						<div class="cm-help-item"><span class="cm-chip">Aceptar</span> Registra un waiver justificado (<code>ACCEPTED</code>).</div>
+						<div class="cm-help-item"><span class="cm-chip">Completar</span> Cierra la auditoría: queda <code>COMPLETED</code> si no hay hallazgos altos abiertos, o <code>FAILED</code> si los hay. Puede recompletarse tras resolverlos.</div>
+					</div>
+				</div>
+				<div class="cm-help-note">Estados de auditoría: <span class="badge badge-warning">IN_PROGRESS</span> <span class="badge badge-success">COMPLETED</span> <span class="badge badge-danger">FAILED</span></div>
+			</div>
+
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="font-weight-bold mb-2">Checklist de auditoría (IEEE 828)</h5>
+					<form wicket:id="templateForm">
+						<textarea wicket:id="checklist" class="form-control form-control-sm" rows="6"></textarea>
+						<button type="submit" class="btn btn-primary btn-sm mt-2">Guardar checklist</button>
+					</form>
+				</div>
+			</div>
+
+			<div class="card mb-3">
+				<div class="card-body">
+					<h5 class="font-weight-bold mb-2">Iniciar auditoría</h5>
+					<form wicket:id="startForm" class="form-inline">
+						<select wicket:id="baselineChoice" class="form-control form-control-sm mr-2"></select>
+						<select wicket:id="typeChoice" class="form-control form-control-sm mr-2"></select>
+						<button type="submit" class="btn btn-primary btn-sm">Iniciar</button>
+					</form>
+					<div wicket:id="auditsNoBaseline" class="text-muted small mt-2">Primero debes crear una línea base para poder auditar.</div>
+				</div>
+			</div>
+
+			<div wicket:id="auditsEmpty" class="card mb-3"><div class="card-body text-center py-4">
+				<h5 class="font-weight-bold">No hay auditorías</h5>
+				<p class="text-muted small mb-0">Selecciona una línea base e inicia una auditoría PCA o FCA.</p>
+			</div></div>
+
+			<div class="card">
+				<div class="card-body">
+					<table class="table table-sm mb-0">
+						<thead><tr><th>ID</th><th>Tipo</th><th>Baseline</th><th>Estado</th><th>Hallazgos</th><th></th></tr></thead>
+						<tbody>
+							<tr wicket:id="audits">
+								<td wicket:id="id"></td>
+								<td wicket:id="type"></td>
+								<td wicket:id="baseline"></td>
+								<td><span wicket:id="status"></span></td>
+								<td>
+									<span wicket:id="findings" class="mr-2"></span>
+									<ul class="mb-0 pl-3 small">
+										<li wicket:id="findingsList">
+											<span wicket:id="findingSeverity" class="badge badge-danger mr-1"></span>
+											<span wicket:id="findingStatus" class="mr-1"></span>
+											<span wicket:id="findingNote"></span>
+											<a wicket:id="resolve" class="btn btn-xs btn-outline-success ml-1">Resolver</a>
+											<a wicket:id="accept" class="btn btn-xs btn-outline-warning ml-1">Aceptar</a>
+										</li>
+									</ul>
+								</td>
+								<td><a wicket:id="complete" class="btn btn-xs btn-success">Completar</a></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<!-- IMPACT -->
+		<div wicket:id="impactTab">
+			<div class="cm-help cm-help--impact">
+				<div class="cm-help-head">
+					<div class="cm-help-title"><wicket:svg href="info-circle" class="icon mr-2"/>Cómo funciona el análisis de impacto</div>
+					<span class="badge badge-primary" style="background:#7c3aed">Impact</span>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="cm-help-section">Qué muestra</div>
+						<div class="cm-help-item"><span class="cm-chip">Commit</span> Hash corto del commit analizado y <span class="cm-chip">Categoría</span> (feature, fix, refactor, etc.).</div>
+						<div class="cm-help-item"><span class="cm-chip">Estado</span>
+							<span class="badge badge-success">SUCCESS</span> la IA respondió
+							<span class="badge badge-warning">PARTIAL</span> la IA falló, se guardó el mapeo por ruta
+							<span class="badge badge-danger">FAILED</span> la IA falló y no hubo mapeo
+						</div>
+						<div class="cm-help-item"><span class="cm-chip">Elementos impactados</span> Tipo, ruta y motivo de cada elemento afectado por el cambio.</div>
+						<div class="cm-help-item"><b>Importante:</b> la IA se ejecuta en cada <b>push</b> (en segundo plano), no al abrir esta pestaña. Entrar aquí solo consulta los registros guardados.</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="cm-help-section">Configurar IA local (opcional)</div>
+						<div class="cm-help-item">La configuración es global, en <b>Administration → Settings → Lite AI Model</b>. Usa un endpoint compatible con OpenAI:</div>
+						<div class="cm-help-item"><span class="cm-chip">Base URL</span> <code>http://localhost:11434/v1</code> (Ollama) · <code>http://localhost:1234/v1</code> (LM Studio) · <code>http://localhost:8000/v1</code> (vLLM)</div>
+						<div class="cm-help-item"><span class="cm-chip">API Key</span> vacío si el servidor local no pide autenticación.</div>
+						<div class="cm-help-item"><span class="cm-chip">Name</span> modelo expuesto por <code>/v1/models</code> (ej. <code>qwen2.5-coder:7b</code>).</div>
+						<div class="cm-help-item"><span class="cm-chip">Timeout</span> 120 s o más para modelos locales.</div>
+					</div>
+				</div>
+				<div class="cm-help-note">Sin IA configurada no se llama a ningún modelo: cada push queda registrado como <code>PARTIAL</code>/<code>FAILED</code> con el error visible y el mapeo determinista por ruta.</div>
+			</div>
+
+			<div wicket:id="aiNotConfigured" class="alert alert-warning">
+				<b>IA no configurada.</b> El análisis de impacto requiere un modelo de IA global. Configúralo en
+				<b>Administration → Settings → Lite AI Model</b>. Sin modelo, los análisis de impacto fallarán explícitamente (no hay fallback heurístico).
+				<a wicket:id="configureAi" class="btn btn-sm btn-warning ml-2">Configurar Lite AI Model</a>
+			</div>
+			<div wicket:id="impactEmpty" class="card mb-3"><div class="card-body text-center py-4">
+				<h5 class="font-weight-bold">No hay análisis de impacto</h5>
+				<p class="text-muted small mb-0">Se registran automáticamente cuando se hace push de commits con la IA configurada.</p>
+			</div></div>
+			<div class="card">
+				<div class="card-body">
+					<table class="table table-sm mb-0">
+						<thead><tr><th>Commit</th><th>Categoría</th><th>Resumen</th><th>IA</th><th>Estado</th><th>Fecha</th><th>Elementos impactados</th></tr></thead>
+						<tbody>
+							<tr wicket:id="records">
+								<td><a wicket:id="commitLink"><code wicket:id="commit"></code></a></td>
+								<td wicket:id="category"></td>
+								<td wicket:id="summary"></td>
+								<td><span wicket:id="aiUsed"></span></td>
+								<td><span wicket:id="status" class="badge"></span><div wicket:id="error" class="small text-danger mt-1"></div></td>
+								<td><small wicket:id="date"></small></td>
+								<td>
+									<div wicket:id="impactedEmpty" class="text-muted small">Sin elementos impactados</div>
+									<ul class="mb-0 pl-3 small">
+										<li wicket:id="impactedItems">
+											<span wicket:id="impType" class="badge badge-light mr-1"></span>
+											<a wicket:id="impPathLink"><code wicket:id="impPath"></code></a>
+											<code wicket:id="impPathPlain"></code>
+											<div wicket:id="impReason" class="text-muted"></div>
+										</li>
+									</ul>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</wicket:extend>
