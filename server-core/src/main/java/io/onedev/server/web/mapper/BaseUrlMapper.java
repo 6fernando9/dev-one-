@@ -10,6 +10,7 @@ import io.onedev.commons.utils.ExplicitException;
 import io.onedev.server.web.asset.icon.IconScope;
 import io.onedev.server.web.page.admin.aisetting.ChatPreserveDaysPage;
 import io.onedev.server.web.page.admin.aisetting.ChatPromptsPage;
+import io.onedev.server.web.page.admin.aisetting.ChatSuggestionsPage;
 import io.onedev.server.web.page.admin.aisetting.LiteModelPage;
 import io.onedev.server.web.page.admin.alertsettings.AlertSettingPage;
 import io.onedev.server.web.page.admin.authenticator.AuthenticatorPage;
@@ -391,6 +392,7 @@ public class BaseUrlMapper extends CompoundRequestMapper {
 		add(new BasePageMapper("~administration/settings/lite-ai-model", LiteModelPage.class));
 		add(new BasePageMapper("~administration/settings/chat-prompts", ChatPromptsPage.class));
 		add(new BasePageMapper("~administration/settings/chat-preserve-days", ChatPreserveDaysPage.class));
+		add(new BasePageMapper("~administration/settings/chat-suggestions", ChatSuggestionsPage.class));
 		add(new BasePageMapper("~administration/settings/backup", DatabaseBackupPage.class));
 		add(new BasePageMapper("~administration/settings/authenticator", AuthenticatorPage.class));
 		add(new BasePageMapper("~administration/settings/sso-providers", SsoProviderListPage.class));

@@ -100,6 +100,7 @@ import io.onedev.server.web.editable.EditableUtils;
 import io.onedev.server.web.page.HomePage;
 import io.onedev.server.web.page.admin.aisetting.ChatPreserveDaysPage;
 import io.onedev.server.web.page.admin.aisetting.ChatPromptsPage;
+import io.onedev.server.web.page.admin.aisetting.ChatSuggestionsPage;
 import io.onedev.server.web.page.admin.aisetting.LiteModelPage;
 import io.onedev.server.web.page.admin.alertsettings.AlertSettingPage;
 import io.onedev.server.web.page.admin.authenticator.AuthenticatorPage;
@@ -372,6 +373,9 @@ public abstract class LayoutPage extends BasePage {
 
 					aiMenuItems.add(new SidebarMenuItem.Page(null, _T("Chat Preserve Days"),
 							ChatPreserveDaysPage.class, new PageParameters()));
+
+					aiMenuItems.add(new SidebarMenuItem.Page(null, _T("Chat Suggestions"),
+							ChatSuggestionsPage.class, new PageParameters()));
 
 					administrationMenuItems.add(new SidebarMenuItem.SubMenu(null, _T("AI Settings"), aiMenuItems));
 

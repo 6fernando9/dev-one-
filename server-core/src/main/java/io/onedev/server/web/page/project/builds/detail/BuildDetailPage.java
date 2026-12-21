@@ -41,6 +41,7 @@ import org.eclipse.jgit.lib.ObjectId;
 
 import com.google.common.collect.Sets;
 
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.ai.ChatTool;
 import io.onedev.server.ai.tools.build.GetBuild;
 import io.onedev.server.buildspec.job.Job;
@@ -59,6 +60,7 @@ import io.onedev.server.model.Build;
 import io.onedev.server.model.Build.Status;
 import io.onedev.server.model.Project;
 import io.onedev.server.model.PullRequest;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.pack.PackSupport;
 import io.onedev.server.search.entity.EntityQuery;
 import io.onedev.server.search.entity.build.BuildQuery;
@@ -102,7 +104,7 @@ import io.onedev.server.web.util.Cursor;
 import io.onedev.server.web.util.CursorSupport;
 
 public abstract class BuildDetailPage extends ProjectPage 
-		implements InputContext, BuildAware, JobAuthorizationContextAware {
+		implements InputContext, BuildAware, JobAuthorizationContextAware, ChatSuggestionContextAware {
 
 	public static final String PARAM_BUILD = "build";
 	
@@ -747,6 +749,11 @@ public abstract class BuildDetailPage extends ProjectPage
 	@Override
 	public JobAuthorizationContext getJobAuthorizationContext() {
 		return new JobAuthorizationContext(getProject(), getBuild().getCommitId(), getBuild().getRequest());
+	}
+
+	@Override
+	public Collection<ChatSuggestionContext> getChatSuggestionContexts() {
+		return Set.of(ChatSuggestionContext.BUILD);
 	}
 
 	@Override

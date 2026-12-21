@@ -53,6 +53,7 @@ import com.google.common.collect.Sets;
 import io.onedev.commons.utils.ExplicitException;
 import io.onedev.commons.utils.PlanarRange;
 import io.onedev.server.OneDev;
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.ai.ChatTool;
 import io.onedev.server.ai.tools.code.CommitDetailTool;
 import io.onedev.server.buildspec.BuildSpec;
@@ -104,13 +105,14 @@ import io.onedev.server.web.component.modal.ModalLink;
 import io.onedev.server.web.component.modal.ModalPanel;
 import io.onedev.server.web.component.svg.SpriteImage;
 import io.onedev.server.web.component.user.contributoravatars.ContributorAvatars;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.web.page.project.ProjectPage;
 import io.onedev.server.web.page.project.blob.ProjectBlobPage;
 import io.onedev.server.web.page.project.overview.ProjectOverviewPage;
 import io.onedev.server.web.util.editbean.CommitMessageBean;
 import io.onedev.server.xodus.CommitInfoService;
 
-public class CommitDetailPage extends ProjectPage implements RevisionAnnotationSupport, JobAuthorizationContextAware {
+public class CommitDetailPage extends ProjectPage implements RevisionAnnotationSupport, JobAuthorizationContextAware, ChatSuggestionContextAware {
 
 	private static final Logger logger = LoggerFactory.getLogger(CommitDetailPage.class);
 	
@@ -1095,6 +1097,11 @@ public class CommitDetailPage extends ProjectPage implements RevisionAnnotationS
 
 	public List<String> getOperateBranches() {
 		return operateBranches;
+	}
+
+	@Override
+	public Collection<ChatSuggestionContext> getChatSuggestionContexts() {
+		return Set.of(ChatSuggestionContext.COMMIT);
 	}
 
 	@Override

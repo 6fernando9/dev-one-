@@ -68,6 +68,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.google.common.collect.Sets;
 
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.ai.ChatTool;
 import io.onedev.server.ai.ToolUtils;
 import io.onedev.server.ai.tools.pullrequest.GetPullRequest;
@@ -88,6 +89,7 @@ import io.onedev.server.model.PullRequest;
 import io.onedev.server.model.PullRequestAssignment;
 import io.onedev.server.model.PullRequestLabel;
 import io.onedev.server.model.PullRequestReview;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.model.PullRequestReview.Status;
 import io.onedev.server.model.PullRequestWatch;
 import io.onedev.server.model.User;
@@ -178,7 +180,7 @@ import io.onedev.server.web.util.editbean.LabelsBean;
 import io.onedev.server.workspace.WorkspaceService;
 import io.onedev.server.xodus.VisitInfoService;
 
-public abstract class PullRequestDetailPage extends ProjectPage implements PullRequestAware {
+public abstract class PullRequestDetailPage extends ProjectPage implements PullRequestAware, ChatSuggestionContextAware {
 
 	public static final String PARAM_REQUEST = "request";
 
@@ -2514,6 +2516,11 @@ public abstract class PullRequestDetailPage extends ProjectPage implements PullR
 	private void notifyPullRequestChange(AjaxRequestTarget target) {
 		((BasePage)getPage()).notifyObservableChange(target,
 				PullRequest.getChangeObservable(getPullRequest().getId()));
+	}
+
+	@Override
+	public Collection<ChatSuggestionContext> getChatSuggestionContexts() {
+		return Set.of(ChatSuggestionContext.PULL_REQUEST);
 	}
 
 	@Override

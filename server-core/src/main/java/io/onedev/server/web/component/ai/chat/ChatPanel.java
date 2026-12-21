@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,6 +31,8 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.markup.html.form.TextArea;
+import org.apache.wicket.markup.html.list.ListItem;
+import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.markup.repeater.RepeatingView;
 import org.apache.wicket.model.AbstractReadOnlyModel;
@@ -44,10 +47,14 @@ import org.json.JSONWriter;
 import org.jspecify.annotations.Nullable;
 
 import io.onedev.server.ai.ChatService;
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.model.Chat;
 import io.onedev.server.model.ChatMessage;
 import io.onedev.server.model.User;
+import io.onedev.server.model.support.administration.ChatSuggestion;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.persistence.dao.Dao;
+import io.onedev.server.service.SettingService;
 import io.onedev.server.service.UserService;
 import io.onedev.server.service.support.ChatResponding;
 import io.onedev.server.util.facade.UserFacade;
@@ -81,6 +88,9 @@ public class ChatPanel extends Panel {
 
 	@Inject
 	private Dao dao;
+
+	@Inject
+	private SettingService settingService;
 
 	private Long activeAiId;
 
@@ -164,8 +174,9 @@ public class ChatPanel extends Panel {
 		};
 		add(aiSelector);
 
-		add(new AjaxLink<Void>("close") {
+		add(new WebMarkupContainer("toggleSuggestions"));
 
+		add(new AjaxLink<Void>("close") {
 			@Override
 			public void onClick(AjaxRequestTarget target) {
 				hide(target);
@@ -543,6 +554,35 @@ public class ChatPanel extends Panel {
 		return messageContainer;
 	}
 
+	private Component newSuggestions() {
+		var contexts = EnumSet.of(ChatSuggestionContext.GENERAL);
+		if (getPage() instanceof ChatSuggestionContextAware aware)
+			contexts.addAll(aware.getChatSuggestionContexts());
+		
+		var suggestions = new ArrayList<ChatSuggestion>();
+		for (var suggestion : settingService.getAiSetting().getChatSuggestions()) {
+			if (suggestion.isEnabled() && suggestion.getLabel() != null && suggestion.getPrompt() != null
+					&& contexts.contains(suggestion.getContext())) {
+				suggestions.add(suggestion);
+			}
+		}
+		
+		var container = new WebMarkupContainer("suggestions");
+		container.setOutputMarkupId(true);
+		container.setVisible(!suggestions.isEmpty());
+		container.add(new ListView<>("suggestion", suggestions) {
+
+			@Override
+			protected void populateItem(ListItem<ChatSuggestion> item) {
+				var suggestion = item.getModelObject();
+				item.add(AttributeAppender.append("data-prompt", suggestion.getPrompt()));
+				item.add(new Label("label", suggestion.getLabel()));
+			}
+			
+		});
+		return container;
+	}
+
 	@Override
 	protected void onBeforeRender() {
 		messagesView = new RepeatingView("messages");
@@ -550,6 +590,7 @@ public class ChatPanel extends Panel {
 			messagesView.add(newMessageContainer(messagesView.newChildId(), message));
 		}		
 		addOrReplace(messagesView);
+		addOrReplace(newSuggestions());
 
 		WebRequest request = (WebRequest) RequestCycle.get().getRequest();
 		Cookie cookie = request.getCookie("chat.width");

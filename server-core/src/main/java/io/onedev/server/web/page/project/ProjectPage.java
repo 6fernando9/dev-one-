@@ -4,10 +4,12 @@ import static io.onedev.server.ai.ToolUtils.wrapForChat;
 import static io.onedev.server.web.translation.Translation._T;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.inject.Inject;
 import javax.persistence.EntityNotFoundException;
@@ -39,7 +41,9 @@ import com.google.common.collect.Lists;
 import edu.emory.mathcs.backport.java.util.Collections;
 import io.onedev.server.OneDev;
 import io.onedev.server.ai.ChatTool;
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.ai.ChatToolAware;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.ai.tools.issue.CreateIssue;
 import io.onedev.server.ai.tools.configuration.CompareBaseline;
 import io.onedev.server.ai.tools.configuration.GetConfigurationItem;
@@ -137,7 +141,7 @@ import io.onedev.server.web.page.project.workspaces.detail.WorkspaceDetailPage;
 import io.onedev.server.web.page.security.LoginPage;
 import io.onedev.server.web.util.ProjectAware;
 
-public abstract class ProjectPage extends LayoutPage implements ProjectAware, ChatToolAware {
+public abstract class ProjectPage extends LayoutPage implements ProjectAware, ChatToolAware, ChatSuggestionContextAware {
 
 	protected final IModel<Project> projectModel;
 
@@ -610,6 +614,11 @@ public abstract class ProjectPage extends LayoutPage implements ProjectAware, Ch
 	}
 	
 	protected abstract Component newProjectTitle(String componentId);
+
+	@Override
+	public Collection<ChatSuggestionContext> getChatSuggestionContexts() {
+		return Set.of(ChatSuggestionContext.PROJECT);
+	}
 
 	@Override
 	public List<ChatTool> getChatTools() {

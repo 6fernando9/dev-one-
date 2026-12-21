@@ -37,5 +37,27 @@ onedev.server.chat = {
 				}
 			}
 		});
+
+		function updateSuggestionsVisibility() {
+			var hidden = Cookies.get("chat.suggestions.hidden") === "1";
+			$(".chat .suggestions").toggleClass("chat-suggestions-hidden", hidden);
+		}
+
+		updateSuggestionsVisibility();
+
+		$(document).off("click.chatSuggestions").on("click.chatSuggestions", ".chat .suggestions .suggestion", function(e) {
+			e.preventDefault();
+			var $chat = $(this).closest(".chat");
+			var prompt = $(this).attr("data-prompt");
+			var $textarea = $chat.find(">.body>.send textarea");
+			$textarea.val(prompt).trigger("input").focus();
+		});
+
+		$(document).off("click.chatSuggestionsToggle").on("click.chatSuggestionsToggle", ".chat .head .toggle-suggestions", function(e) {
+			e.preventDefault();
+			var hidden = Cookies.get("chat.suggestions.hidden") === "1";
+			Cookies.set("chat.suggestions.hidden", hidden ? "0" : "1", {expires: Infinity});
+			updateSuggestionsVisibility();
+		});
 	}
 }

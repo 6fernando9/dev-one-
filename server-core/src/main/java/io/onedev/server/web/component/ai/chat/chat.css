@@ -42,6 +42,19 @@
 	min-width: 0;
 	gap: 0.5rem;
 }
+.chat>.body>.suggestions {
+	gap: 0.35rem;
+	overflow-y: auto;
+	max-height: 120px;
+}
+.chat>.body>.suggestions.chat-suggestions-hidden {
+	display: none !important;
+}
+.chat>.body>.suggestions>.suggestion {
+	max-width: 100%;
+	white-space: normal;
+	text-align: left;
+}
 .chat>.body>.chat-selector>:first-child {
 	flex: 1;
 	min-width: 0;

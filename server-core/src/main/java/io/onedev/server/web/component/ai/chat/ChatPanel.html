@@ -2,7 +2,8 @@
 	<div class="ui-resizable-handle ui-resizable-w"></div>
 	<div class="head d-flex align-items-center px-4 py-3 border-bottom">
 		<h5 class="card-title mb-0 mr-3"><wicket:t>Chat with</wicket:t> <a wicket:id="aiSelector" class="ml-2"><img wicket:id="avatar"></img> <span wicket:id="name"></span> <wicket:svg href="arrow" class="icon rotate-90"></wicket:svg></a></h5>
-		<a wicket:id="close" t:data-tippy-content="Close" class="ml-auto btn btn-xs btn-icon btn-light btn-hover-primary"><wicket:svg href="times" class="icon"/></a>
+		<a wicket:id="toggleSuggestions" t:data-tippy-content="Toggle quick prompts" class="toggle-suggestions ml-auto btn btn-xs btn-icon btn-light btn-hover-primary"><wicket:svg href="bulb" class="icon"/></a>
+		<a wicket:id="close" t:data-tippy-content="Close" class="ml-2 btn btn-xs btn-icon btn-light btn-hover-primary"><wicket:svg href="times" class="icon"/></a>
 	</div>
 	<div class="body d-flex flex-column flex-grow-1 p-4 position-relative" style="overflow: hidden;">
 		<div wicket:id="chatSelectorContainer" class="chat-selector d-flex flex-shrink-0 mb-3">
@@ -20,6 +21,9 @@
 				<div wicket:id="content" class="mt-2"></div>
 			</li>			
 		</ul>
+		<div wicket:id="suggestions" class="suggestions flex-shrink-0 mb-2 d-flex flex-wrap">
+			<a wicket:id="suggestion" class="suggestion btn btn-xs btn-light"><span wicket:id="label"></span></a>
+		</div>
 		<form wicket:id="send" class="send flex-shrink-0 position-relative">
 			<textarea wicket:id="input" class="form-control" t:placeholder="Type your message (shift+enter for new line)"></textarea>			
 			<a wicket:id="submit" class="submit position-absolute btn btn-primary btn-icon btn-sm" t:data-tippy-content="Send"><wicket:svg href="arrow2" class="icon rotate-270"></wicket:svg></a>

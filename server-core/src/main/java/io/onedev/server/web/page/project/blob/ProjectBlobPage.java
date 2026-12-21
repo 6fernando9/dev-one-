@@ -65,6 +65,7 @@ import io.onedev.commons.utils.ExceptionUtils;
 import io.onedev.commons.utils.ExplicitException;
 import io.onedev.commons.utils.FileUtils;
 import io.onedev.commons.utils.PlanarRange;
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.ai.ChatTool;
 import io.onedev.server.ai.tools.code.GetFileContent;
 import io.onedev.server.ai.tools.code.GetFilesAndSubfolders;
@@ -73,6 +74,7 @@ import io.onedev.server.ai.tools.code.QueryCodeSnippets;
 import io.onedev.server.ai.tools.code.QueryFilePaths;
 import io.onedev.server.ai.tools.code.QuerySymbolDefinitions;
 import io.onedev.server.buildspec.BuildSpec;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.event.project.CommitIndexed;
 import io.onedev.server.git.Blob;
 import io.onedev.server.git.BlobContent;
@@ -142,7 +144,7 @@ import io.onedev.server.web.upload.FileUpload;
 import io.onedev.server.web.util.EditParamsAware;
 
 public class ProjectBlobPage extends ProjectPage implements BlobRenderContext, 
-		EditParamsAware, JobAuthorizationContextAware, ProjectScopedCommitAware {
+		EditParamsAware, JobAuthorizationContextAware, ProjectScopedCommitAware, ChatSuggestionContextAware {
 
 	private static final String PARAM_INITIAL_NEW_PATH = "initial-new-path";
 	
@@ -1743,6 +1745,14 @@ public class ProjectBlobPage extends ProjectPage implements BlobRenderContext,
 		}
 	}
 	
+	@Override
+	public Collection<ChatSuggestionContext> getChatSuggestionContexts() {
+		if (BuildSpec.BLOB_PATH.equals(getBlobIdent().path))
+			return Set.of(ChatSuggestionContext.CODE, ChatSuggestionContext.BUILD_SPEC);
+		else
+			return Set.of(ChatSuggestionContext.CODE);
+	}
+
 	@Override
 	public List<ChatTool> getChatTools() {
 		var tools = super.getChatTools();

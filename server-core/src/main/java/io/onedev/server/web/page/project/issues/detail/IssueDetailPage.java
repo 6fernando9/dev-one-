@@ -7,6 +7,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import javax.inject.Inject;
 import javax.persistence.EntityNotFoundException;
@@ -34,6 +35,7 @@ import org.apache.wicket.request.mapper.parameter.PageParameters;
 
 import com.google.common.collect.Lists;
 
+import io.onedev.server.ai.ChatSuggestionContextAware;
 import io.onedev.server.ai.ChatTool;
 import io.onedev.server.ai.tools.issue.GetIssue;
 import io.onedev.server.ai.tools.issue.GetIssueComments;
@@ -42,6 +44,7 @@ import io.onedev.server.data.migration.VersionedXmlDoc;
 import io.onedev.server.exception.NotAcceptableException;
 import io.onedev.server.model.Issue;
 import io.onedev.server.model.Project;
+import io.onedev.server.model.support.administration.ChatSuggestionContext;
 import io.onedev.server.model.support.issue.field.spec.FieldSpec;
 import io.onedev.server.search.entity.EntityQuery;
 import io.onedev.server.search.entity.issue.IssueQuery;
@@ -74,7 +77,7 @@ import io.onedev.server.web.util.Cursor;
 import io.onedev.server.web.util.CursorSupport;
 import io.onedev.server.xodus.VisitInfoService;
 
-public abstract class IssueDetailPage extends ProjectIssuesPage implements InputContext {
+public abstract class IssueDetailPage extends ProjectIssuesPage implements InputContext, ChatSuggestionContextAware {
 
 	public static final String PARAM_ISSUE = "issue";
 	
@@ -435,6 +438,11 @@ public abstract class IssueDetailPage extends ProjectIssuesPage implements Input
 			return new ViewStateAwarePageLink<Void>(componentId, ProjectOverviewPage.class, ProjectOverviewPage.paramsOf(project.getId()));
 	}
 	
+	@Override
+	public Collection<ChatSuggestionContext> getChatSuggestionContexts() {
+		return Set.of(ChatSuggestionContext.ISSUE);
+	}
+
 	@Override
 	public List<ChatTool> getChatTools() {
 		var tools = super.getChatTools();

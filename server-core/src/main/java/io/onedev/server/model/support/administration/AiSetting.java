@@ -1,6 +1,8 @@
 package io.onedev.server.model.support.administration;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotEmpty;
@@ -44,6 +46,70 @@ public class AiSetting implements Serializable {
     public static final String PROP_BUILD_FAILURE_ISSUE_PROMPT = "buildFailureIssuePrompt";
     
     public static final String PROP_CHAT_PRESERVE_DAYS = "chatPreserveDays";
+
+    public static final String PROP_CHAT_SUGGESTIONS = "chatSuggestions";
+
+    private static List<ChatSuggestion> newDefaultChatSuggestions() {
+        var suggestions = new ArrayList<ChatSuggestion>();
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.GENERAL,
+                "Último build fallido",
+                "¿Por qué falló el último build? Consulta el build y explícame la causa y cómo solucionarlo."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.GENERAL,
+                "Resumen del proyecto",
+                "Dame un resumen del estado de configuración del proyecto: elementos por estado, baselines recientes y hallazgos abiertos."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.PROJECT,
+                "CIs pendientes de aprobar",
+                "Lista los elementos de configuración que no están aprobados, indicando su estado, versión y último commit."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.PROJECT,
+                "Comparar baselines",
+                "Lista las líneas base del proyecto y compara las dos más recientes indicando qué elementos cambiaron."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.PROJECT,
+                "Hallazgos de auditoría",
+                "Lista los hallazgos de auditoría abiertos y resume los de mayor severidad."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.PROJECT,
+                "Impacto y trazabilidad",
+                "Resume los registros de impacto recientes y muéstrame la vista general de trazabilidad del proyecto."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.CODE,
+                "Explicar archivo",
+                "Explícame qué hace este archivo y cuáles son sus puntos principales."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.CODE,
+                "Buscar usos",
+                "Busca dónde se usa el símbolo principal de este archivo en el proyecto y resume los resultados."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.CODE,
+                "Revisar cambios",
+                "Revisa los cambios de este diff y señala posibles problemas o riesgos."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.COMMIT,
+                "Resumir commit",
+                "Resume este commit: qué cambió, por qué y a qué elementos de configuración afecta."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.COMMIT,
+                "Analizar riesgos",
+                "Analiza si este commit introduce riesgos y qué pruebas convendría ejecutar."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.BUILD,
+                "Analizar fallo",
+                "Analiza este build, identifica el paso y el error si falló, y propón cómo corregirlo."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.BUILD,
+                "Pasos del build",
+                "Dime qué pasos se ejecutaron en este build y cuáles fallaron."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.ISSUE,
+                "Resumir issue",
+                "Resume este issue y el estado de sus comentarios."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.ISSUE,
+                "Siguientes pasos",
+                "Propón los siguientes pasos para resolver este issue."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.PULL_REQUEST,
+                "Resumir pull request",
+                "Resume este pull request y sus comentarios."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.PULL_REQUEST,
+                "Revisar cambios",
+                "Revisa los cambios de este pull request y señala riesgos."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.BUILD_SPEC,
+                "Revisar buildspec",
+                "Revisa este buildspec y dime si hay errores de configuración o mejoras posibles."));
+        suggestions.add(new ChatSuggestion(ChatSuggestionContext.BUILD_SPEC,
+                "Publicar imagen",
+                "Ayúdame a ajustar este buildspec para construir y publicar la imagen en el proyecto actual."));
+        return suggestions;
+    }
     
     private AiModelSetting liteModelSetting;
 
@@ -56,6 +122,8 @@ public class AiSetting implements Serializable {
     private String buildFailureIssuePrompt = DEFAULT_BUILD_FAILURE_ISSUE_PROMPT;
     
     private int chatPreserveDays = 30;
+
+    private List<ChatSuggestion> chatSuggestions;
     
     @Editable(order=100)
     @Nullable
@@ -125,6 +193,17 @@ public class AiSetting implements Serializable {
 
     public void setChatPreserveDays(int chatPreserveDays) {
         this.chatPreserveDays = chatPreserveDays;
+    }
+
+    @Editable(order=700, description="Prompts shown as suggestion buttons in the chat panel. Suggestions are displayed according to the page context")
+    public List<ChatSuggestion> getChatSuggestions() {
+        if (chatSuggestions == null)
+            return newDefaultChatSuggestions();
+        return chatSuggestions;
+    }
+
+    public void setChatSuggestions(List<ChatSuggestion> chatSuggestions) {
+        this.chatSuggestions = chatSuggestions;
     }
 
 }
