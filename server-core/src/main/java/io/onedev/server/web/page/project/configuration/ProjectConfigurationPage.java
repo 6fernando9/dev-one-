@@ -312,7 +312,7 @@ public class ProjectConfigurationPage extends ProjectPage {
 							private static final long serialVersionUID = 1L;
 							@Override
 							protected Component newContent(String id) {
-								return new MobileHandoffPanel(id, link);
+								return new MobileHandoffPanel(id, link, this);
 							}
 						};
 					}
@@ -502,7 +502,7 @@ public class ProjectConfigurationPage extends ProjectPage {
 							private static final long serialVersionUID = 1L;
 							@Override
 							protected Component newContent(String id) {
-								return new MobileHandoffPanel(id, link);
+								return new MobileHandoffPanel(id, link, this);
 							}
 						};
 					}
@@ -718,7 +718,7 @@ public class ProjectConfigurationPage extends ProjectPage {
 							private static final long serialVersionUID = 1L;
 							@Override
 							protected Component newContent(String id) {
-								return new MobileHandoffPanel(id, link);
+								return new MobileHandoffPanel(id, link, this);
 							}
 						};
 					}
