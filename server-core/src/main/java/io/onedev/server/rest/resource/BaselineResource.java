@@ -21,6 +21,7 @@ import io.onedev.server.model.Baseline;
 import io.onedev.server.model.Project;
 import io.onedev.server.rest.annotation.Api;
 import io.onedev.server.security.SecurityUtils;
+import io.onedev.server.service.AuditEventService;
 import io.onedev.server.service.BaselineService;
 import io.onedev.server.service.ProjectService;
 
@@ -33,11 +34,14 @@ public class BaselineResource {
 
 	private final BaselineService baselineService;
 	private final ProjectService projectService;
+	private final AuditEventService auditEventService;
 
 	@Inject
-	public BaselineResource(BaselineService baselineService, ProjectService projectService) {
+	public BaselineResource(BaselineService baselineService, ProjectService projectService,
+			AuditEventService auditEventService) {
 		this.baselineService = baselineService;
 		this.projectService = projectService;
+		this.auditEventService = auditEventService;
 	}
 
 	@Api(order=100)
@@ -75,22 +79,36 @@ public class BaselineResource {
 	@Api(order=400)
 	@POST
 	@Path("/{id}/approve")
-	public Response approve(@PathParam("id") Long id) {
+	public Response approve(@PathParam("id") Long id,
+			@QueryParam("comment") @Nullable String comment,
+			@QueryParam("method") @Nullable String method,
+			@QueryParam("source") @Nullable String source,
+			@QueryParam("device") @Nullable String device) {
 		Baseline baseline = baselineService.load(id);
 		if (!SecurityUtils.canManageConfiguration(baseline.getProject()))
 			throw new UnauthorizedException();
 		baselineService.approve(baseline, SecurityUtils.getAuthUser());
+		auditEventService.recordDecision(baseline.getProject(), SecurityUtils.getAuthUser(),
+				"Baseline", baseline.getId(), baseline.getName(), "APPROVE_BASELINE", "APPROVED",
+				comment, method, source, device);
 		return Response.ok().build();
 	}
 
 	@Api(order=500)
 	@POST
 	@Path("/{id}/supersede")
-	public Response supersede(@PathParam("id") Long id) {
+	public Response supersede(@PathParam("id") Long id,
+			@QueryParam("comment") @Nullable String comment,
+			@QueryParam("method") @Nullable String method,
+			@QueryParam("source") @Nullable String source,
+			@QueryParam("device") @Nullable String device) {
 		Baseline baseline = baselineService.load(id);
 		if (!SecurityUtils.canManageConfiguration(baseline.getProject()))
 			throw new UnauthorizedException();
 		baselineService.supersede(baseline, SecurityUtils.getAuthUser());
+		auditEventService.recordDecision(baseline.getProject(), SecurityUtils.getAuthUser(),
+				"Baseline", baseline.getId(), baseline.getName(), "SUPERSEDE_BASELINE", "SUPERSEDED",
+				comment, method, source, device);
 		return Response.ok().build();
 	}
 }

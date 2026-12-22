@@ -19,6 +19,15 @@ public interface AuditEventService extends EntityService<AuditEvent> {
 			@Nullable String ipAddress, @Nullable Project project, String summary,
 			@Nullable String details, @Nullable String refType, @Nullable Long refId);
 
+	void recordDecision(@Nullable Project project, @Nullable User actor, String refType, @Nullable Long refId,
+			String objectRef, String action, String result, @Nullable String comment,
+			@Nullable String method, @Nullable String source, @Nullable String device);
+
+	List<AuditEvent> queryDecisions(@Nullable Project project, @Nullable String refType, @Nullable Long refId,
+			int firstResult, int maxResults);
+
+	int countDecisions(@Nullable Project project, @Nullable String refType, @Nullable Long refId);
+
 	void recordLoginSucceeded(User actor, String via);
 
 	void recordLoginFailed(@Nullable String userName, String via);

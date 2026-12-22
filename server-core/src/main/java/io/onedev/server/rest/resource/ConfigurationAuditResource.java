@@ -22,8 +22,10 @@ import io.onedev.server.model.ConfigurationAuditFinding;
 import io.onedev.server.model.ConfigurationAuditTemplate;
 import io.onedev.server.model.Project;
 import io.onedev.server.model.support.configuration.AuditType;
+import io.onedev.commons.utils.ExplicitException;
 import io.onedev.server.rest.annotation.Api;
 import io.onedev.server.security.SecurityUtils;
+import io.onedev.server.service.AuditEventService;
 import io.onedev.server.service.BaselineService;
 import io.onedev.server.service.ConfigurationAuditService;
 import io.onedev.server.service.ProjectService;
@@ -38,13 +40,16 @@ public class ConfigurationAuditResource {
 	private final ConfigurationAuditService auditService;
 	private final BaselineService baselineService;
 	private final ProjectService projectService;
+	private final AuditEventService auditEventService;
 
 	@Inject
 	public ConfigurationAuditResource(ConfigurationAuditService auditService,
-			BaselineService baselineService, ProjectService projectService) {
+			BaselineService baselineService, ProjectService projectService,
+			AuditEventService auditEventService) {
 		this.auditService = auditService;
 		this.baselineService = baselineService;
 		this.projectService = projectService;
+		this.auditEventService = auditEventService;
 	}
 
 	@Api(order=100)
@@ -93,21 +98,42 @@ public class ConfigurationAuditResource {
 	@Path("/findings/{findingId}")
 	public ConfigurationAuditFinding updateFinding(@PathParam("findingId") Long findingId,
 			@QueryParam("status") String status,
-			@QueryParam("note") @Nullable String note) {
+			@QueryParam("note") @Nullable String note,
+			@QueryParam("method") @Nullable String method,
+			@QueryParam("source") @Nullable String source,
+			@QueryParam("device") @Nullable String device) {
 		ConfigurationAuditFinding finding = auditService.loadFinding(findingId);
 		if (!SecurityUtils.canManageConfiguration(finding.getAudit().getProject()))
 			throw new UnauthorizedException();
-		return auditService.updateFinding(findingId, status, note);
+		if ("ACCEPTED".equalsIgnoreCase(status) && (note == null || note.trim().isEmpty()))
+			throw new ExplicitException("El waiver requiere una justificación");
+		ConfigurationAuditFinding updated = auditService.updateFinding(findingId, status, note);
+		String action = switch (status.toUpperCase()) {
+			case "ACCEPTED" -> "ACCEPT_WAIVER";
+			case "RESOLVED" -> "RESOLVE_FINDING";
+			default -> "UPDATE_FINDING";
+		};
+		auditEventService.recordDecision(updated.getAudit().getProject(), SecurityUtils.getAuthUser(),
+				"ConfigurationAuditFinding", updated.getId(), "F-" + updated.getId(), action,
+				status.toUpperCase(), note, method, source, device);
+		return updated;
 	}
 
 	@Api(order=500)
 	@POST
 	@Path("/{id}/complete")
-	public ConfigurationAudit complete(@PathParam("id") Long id, @QueryParam("conclusion") @Nullable String conclusion) {
+	public ConfigurationAudit complete(@PathParam("id") Long id,
+			@QueryParam("conclusion") @Nullable String conclusion,
+			@QueryParam("method") @Nullable String method,
+			@QueryParam("source") @Nullable String source,
+			@QueryParam("device") @Nullable String device) {
 		ConfigurationAudit audit = auditService.load(id);
 		if (!SecurityUtils.canManageConfiguration(audit.getProject()))
 			throw new UnauthorizedException();
 		auditService.complete(audit, conclusion);
+		auditEventService.recordDecision(audit.getProject(), SecurityUtils.getAuthUser(),
+				"ConfigurationAudit", audit.getId(), "AUD-" + audit.getId(), "COMPLETE_AUDIT",
+				audit.getStatus().name(), conclusion, method, source, device);
 		return audit;
 	}
 

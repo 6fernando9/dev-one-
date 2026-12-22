@@ -59,6 +59,7 @@ import io.onedev.server.service.ConfigurationItemService;
 import io.onedev.server.service.ImpactAnalysisRecordService;
 import io.onedev.server.service.SettingService;
 import io.onedev.server.util.DateUtils;
+import io.onedev.server.web.component.configuration.mobilehandoff.MobileHandoffPanel;
 import io.onedev.server.web.component.modal.ModalPanel;
 import io.onedev.server.web.component.user.UserAvatar;
 import io.onedev.server.web.page.project.blob.ProjectBlobPage;
@@ -148,6 +149,11 @@ public class ProjectConfigurationPage extends ProjectPage {
 	}
 
 	// ---------------- ITEMS ----------------
+	private String mobileLink(String kind, String id) {
+		return "onedev://p/" + getProject().getPath() + "/" + kind + "/"
+				+ java.net.URLEncoder.encode(id, java.nio.charset.StandardCharsets.UTF_8);
+	}
+
 	private void addItemsTab() {
 		WebMarkupContainer container = new WebMarkupContainer("itemsTab") {
 			@Override
@@ -295,6 +301,20 @@ public class ProjectConfigurationPage extends ProjectPage {
 						PageParameters params = paramsOf(getProject(), "items");
 						params.set("historyId", ci.getId());
 						setResponsePage(ProjectConfigurationPage.class, params);
+					}
+				});
+				item.add(new AjaxLink<Void>("mobile") {
+					private static final long serialVersionUID = 1L;
+					@Override
+					public void onClick(AjaxRequestTarget target) {
+						String link = mobileLink("ci", ci.getCode());
+						new ModalPanel(target) {
+							private static final long serialVersionUID = 1L;
+							@Override
+							protected Component newContent(String id) {
+								return new MobileHandoffPanel(id, link);
+							}
+						};
 					}
 				});
 			}
@@ -471,6 +491,20 @@ public class ProjectConfigurationPage extends ProjectPage {
 						PageParameters params = paramsOf(getProject(), "baselines");
 						params.set("compareId", b.getId());
 						setResponsePage(ProjectConfigurationPage.class, params);
+					}
+				});
+				item.add(new AjaxLink<Void>("mobile") {
+					private static final long serialVersionUID = 1L;
+					@Override
+					public void onClick(AjaxRequestTarget target) {
+						String link = mobileLink("baseline", b.getName());
+						new ModalPanel(target) {
+							private static final long serialVersionUID = 1L;
+							@Override
+							protected Component newContent(String id) {
+								return new MobileHandoffPanel(id, link);
+							}
+						};
 					}
 				});
 			}
@@ -673,6 +707,20 @@ public class ProjectConfigurationPage extends ProjectPage {
 						super.onConfigure();
 						setVisible(SecurityUtils.canManageConfiguration(getProject())
 								&& (a.getStatus() == AuditStatus.IN_PROGRESS || a.getStatus() == AuditStatus.FAILED));
+					}
+				});
+				item.add(new AjaxLink<Void>("mobile") {
+					private static final long serialVersionUID = 1L;
+					@Override
+					public void onClick(AjaxRequestTarget target) {
+						String link = mobileLink("audit", "AUD-" + a.getId());
+						new ModalPanel(target) {
+							private static final long serialVersionUID = 1L;
+							@Override
+							protected Component newContent(String id) {
+								return new MobileHandoffPanel(id, link);
+							}
+						};
 					}
 				});
 			}

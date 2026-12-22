@@ -38,7 +38,8 @@ public enum AuditEventType {
 	ITERATION_DELETED(WARNING),
 	BUILD_FINISHED(INFO),
 	BUILD_SUBMITTED(INFO),
-	CODE_PUSHED(INFO);
+	CODE_PUSHED(INFO),
+	CONFIGURATION_DECISION(INFO);
 
 	private final AuditEventSeverity severity;
 

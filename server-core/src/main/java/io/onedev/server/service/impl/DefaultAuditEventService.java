@@ -62,6 +62,7 @@ import io.onedev.server.model.support.issue.changedata.IssueStateChangeData;
 import io.onedev.server.model.support.issue.changedata.IssueTitleChangeData;
 import io.onedev.server.model.support.pullrequest.changedata.PullRequestMergeData;
 import io.onedev.server.persistence.annotation.Sessional;
+import io.onedev.server.persistence.dao.EntityCriteria;
 import io.onedev.server.persistence.annotation.Transactional;
 import io.onedev.server.security.SecurityUtils;
 import io.onedev.server.service.AuditEventService;
@@ -139,6 +140,51 @@ public class DefaultAuditEventService extends BaseEntityService<AuditEvent>
 		event.setRefType(refType);
 		event.setRefId(refId);
 		dao.persist(event);
+	}
+
+	@Transactional
+	@Override
+	public void recordDecision(@Nullable Project project, @Nullable User actor, String refType, @Nullable Long refId,
+			String objectRef, String action, String result, @Nullable String comment,
+			@Nullable String method, @Nullable String source, @Nullable String device) {
+		var actorName = actor != null ? actor.getDisplayName() : "unknown";
+		var summary = actorName + " " + action + " " + objectRef + " (" + result + ")";
+		var details = detailsJson(detailMap(
+				"objectRef", objectRef,
+				"action", action,
+				"result", result,
+				"comment", comment,
+				"method", method,
+				"source", source,
+				"device", device));
+		record(AuditEventType.CONFIGURATION_DECISION, actor, null, getCurrentIpAddress(),
+				project, summary, details, refType, refId);
+	}
+
+	private EntityCriteria<AuditEvent> decisionCriteria(@Nullable Project project,
+			@Nullable String refType, @Nullable Long refId) {
+		EntityCriteria<AuditEvent> criteria = newCriteria();
+		criteria.add(Restrictions.eq(PROP_TYPE, AuditEventType.CONFIGURATION_DECISION.name()));
+		if (project != null)
+			criteria.add(Restrictions.eq(PROP_PROJECT, project));
+		if (refType != null)
+			criteria.add(Restrictions.eq("refType", refType));
+		if (refId != null)
+			criteria.add(Restrictions.eq("refId", refId));
+		return criteria;
+	}
+
+	@Override
+	public List<AuditEvent> queryDecisions(@Nullable Project project, @Nullable String refType, @Nullable Long refId,
+			int firstResult, int maxResults) {
+		EntityCriteria<AuditEvent> criteria = decisionCriteria(project, refType, refId);
+		criteria.addOrder(Order.desc(PROP_DATE));
+		return dao.query(criteria, firstResult, maxResults);
+	}
+
+	@Override
+	public int countDecisions(@Nullable Project project, @Nullable String refType, @Nullable Long refId) {
+		return dao.count(decisionCriteria(project, refType, refId));
 	}
 
 	@Transactional
